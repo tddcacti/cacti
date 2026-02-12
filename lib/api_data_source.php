@@ -90,7 +90,7 @@ function api_data_source_remove(int $local_data_id, bool $update_totals = true) 
 			WHERE local_data_id = ?', [$local_data_id]);
 
 		if (cacti_sizeof($dsinfo)) {
-			$filename = str_replace('<path_rra>/', '', $dsinfo['data_source_path']);
+			$filename = $dsinfo['data_source_path'];
 			db_execute_prepared('INSERT INTO data_source_purge_action
 				(local_data_id, name, action) VALUES (?, ?, ?)
 				ON DUPLICATE KEY UPDATE action=VALUES(action)',
@@ -276,7 +276,7 @@ function api_data_source_remove_multi(array $local_data_ids, bool $update_totals
 		// prepare auto-clean if enabled
 		if ($autoclean == 'on') {
 			db_execute("INSERT INTO data_source_purge_action (local_data_id, name, action)
-				SELECT local_data_id, REPLACE(data_source_path, '<path_rra>/', ''), '" . $acmethod . "'
+				SELECT local_data_id, data_source_path, '" . $acmethod . "'
 				FROM data_template_data
 				WHERE local_data_id IN (" . $ids_to_delete . ')
 				ON DUPLICATE KEY UPDATE action=VALUES(action)');
